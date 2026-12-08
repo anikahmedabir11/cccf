@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anik x Cheats — Dashboard</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #161f32;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(34, 211, 238, 0.09), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      display: grid; place-items: center; font-weight: 800; color: #fff;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot.warn { background: var(--amber); }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 48px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="file"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-size: 13px; outline: none; margin-bottom: 12px;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 9px 15px; border-radius: 9px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .code-pill {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; background: var(--surface-2); border: 1px solid var(--border);
+      padding: 4px 8px; border-radius: 6px; color: var(--cyan); word-break: break-all;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .ua-cell { max-width: 240px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 50;
+      padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      background: #1e293b; border: 1px solid var(--border); color: #fff;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45); display: none;
+    }
+    .empty { text-align: center; padding: 26px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>Anik x Cheats Dashboard</h1>
+      </div>
+      <span id="dbBadge" class="badge"><span id="dbDot" class="dot"></span><span id="dbText">Loading...</span></span>
+    </div>
+    <div class="top-actions">
+      <span id="userEmail" style="font-size:13px;color:var(--muted);"></span>
+      <button class="btn btn-ghost btn-sm" onclick="loadOverview()">Refresh</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active DLL Version</div>
+        <div class="stat-value" id="statVersion">-</div>
+        <div class="stat-sub">Endpoint: <span style="color:var(--cyan)">/api/v1/client/version</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total DLL Requests</div>
+        <div class="stat-value" id="statTotalReq">0</div>
+        <div class="stat-sub">All-time version &amp; raw hits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Requests</div>
+        <div class="stat-value" id="statTodayReq">0</div>
+        <div class="stat-sub"><span id="statUniqueIps">0</span> unique IPs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Uploaded DLLs</div>
+        <div class="stat-value" id="statFiles">0</div>
+        <div class="stat-sub">Latest raw: <span style="color:var(--cyan)">/raw/latest</span></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Version Control -->
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">DLL Version Update</div>
+            <div class="card-sub">DLL checks this version before starting</div>
+          </div>
+        </div>
+        <form id="versionForm">
+          <label for="versionInput">Target Client Version</label>
+          <input id="versionInput" type="text" placeholder="e.g. 1.0 or 1.1" required />
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Update Version</button>
+        </form>
+        <div style="margin-top:16px;">
+          <div class="card-sub" style="margin-bottom:6px;">Live JSON API:</div>
+          <div class="code-pill" id="versionApiPreview">/api/v1/client/version</div>
+        </div>
+      </section>
+
+      <!-- DLL Upload (GitHub Raw style) -->
+      <section class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Upload DLL (GitHub-Style Raw Hosting)</div>
+            <div class="card-sub">Upload .dll to generate a direct raw download URL</div>
+          </div>
+        </div>
+        <form id="uploadForm">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label for="dllVersion">Version Tag</label>
+              <input id="dllVersion" type="text" placeholder="e.g. 1.0" />
+            </div>
+            <div>
+              <label for="dllNotes">Notes (Optional)</label>
+              <input id="dllNotes" type="text" placeholder="Release notes" />
+            </div>
+          </div>
+          <label for="dllFile">Select DLL / Binary File</label>
+          <input id="dllFile" type="file" required />
+          <button id="uploadBtn" type="submit" class="btn btn-primary">Upload &amp; Generate Raw Link</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Uploaded Files Table -->
+    <section class="card" style="margin-top:20px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Hosted Raw DLL Files</div>
+          <div class="card-sub">Direct raw links work just like GitHub Raw (<span style="color:var(--cyan)">/raw/TenzoDLL.dll</span>)</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="copyText(window.location.origin + '/raw/latest')">Copy /raw/latest</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Version</th>
+              <th>Size</th>
+              <th>SHA-256</th>
+              <th>Raw URL</th>
+              <th>Uploaded</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="filesBody">
+            <tr><td colspan="7" class="empty">Loading files...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Request Logs Table -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">DLL Request Logs</div>
+          <div class="card-sub">Recent requests to version check &amp; raw endpoints</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>IP Address</th>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Version</th>
+              <th>Status</th>
+              <th>User-Agent</th>
+            </tr>
+          </thead>
+          <tbody id="logsBody">
+            <tr><td colspan="7" class="empty">Loading logs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.borderColor = isError ? 'rgba(239,68,68,0.6)' : 'rgba(16,185,129,0.6)';
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function fmtSize(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      let i = 0, val = bytes;
+      while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
+      return val.toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return '-';
+      return new Date(ts * 1000).toLocaleString();
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied: ' + text);
+      } catch {
+        showToast('Copy failed', true);
+      }
+    }
+
+    async function loadOverview() {
+      const res = await fetch('/api/v1/panel/overview');
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
+      const data = await res.json();
+
+      document.getElementById('userEmail').textContent = data.user || '';
+      document.getElementById('statVersion').textContent = 'v' + (data.client_version || '1.0');
+      document.getElementById('versionInput').value = data.client_version || '1.0';
+      document.getElementById('versionApiPreview').textContent = window.location.origin + '/api/v1/client/version';
+
+      document.getElementById('statTotalReq').textContent = data.stats.total_requests;
+      document.getElementById('statTodayReq').textContent = data.stats.today_requests;
+      document.getElementById('statUniqueIps').textContent = data.stats.unique_ips;
+      document.getElementById('statFiles').textContent = data.stats.total_files;
+
+      const dot = document.getElementById('dbDot');
+      const dbText = document.getElementById('dbText');
+      if (data.storage && data.storage.mongo_connected) {
+        dot.classList.remove('warn');
+        dbText.textContent = 'MongoDB Connected';
+      } else {
+        dot.classList.add('warn');
+        dbText.textContent = 'SQLite Fallback (Set MONGO_URI)';
+      }
+
+      const filesBody = document.getElementById('filesBody');
+      if (!data.files || data.files.length === 0) {
+        filesBody.innerHTML = '<tr><td colspan="7" class="empty">No DLL uploaded yet.</td></tr>';
+      } else {
+        filesBody.innerHTML = data.files.map(f => {
+          const fullRaw = window.location.origin + f.raw_version_url;
+          const latestNameRaw = window.location.origin + f.raw_url;
+          return `
+            <tr>
+              <td><strong>${esc(f.filename)}</strong>${f.notes ? `<div style="font-size:11px;color:var(--muted)">${esc(f.notes)}</div>` : ''}</td>
+              <td>v${esc(f.version)}</td>
+              <td>${fmtSize(f.size)}</td>
+              <td><span class="code-pill">${esc((f.sha256 || '').slice(0, 12))}...</span></td>
+              <td>
+                <span class="code-pill">${esc(f.raw_url)}</span>
+              </td>
+              <td>${fmtTime(f.created_at)}</td>
+              <td>
+                <button class="btn btn-ghost btn-sm" onclick="copyText('${esc(latestNameRaw)}')">Copy Raw</button>
+                <button class="btn btn-ghost btn-sm" onclick="copyText('${esc(fullRaw)}')">Copy Permalink</button>
+                <a class="btn btn-ghost btn-sm" href="${esc(f.raw_version_url)}" target="_blank" style="text-decoration:none;">Open</a>
+                <button class="btn btn-danger btn-sm" onclick="deleteFile('${esc(f.file_id)}')">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const logsBody = document.getElementById('logsBody');
+      if (!data.logs || data.logs.length === 0) {
+        logsBody.innerHTML = '<tr><td colspan="7" class="empty">No requests logged yet.</td></tr>';
+      } else {
+        logsBody.innerHTML = data.logs.map(l => `
+          <tr>
+            <td>${fmtTime(l.timestamp)}</td>
+            <td><span class="code-pill">${esc(l.ip)}</span></td>
+            <td>${esc(l.method)}</td>
+            <td>${esc(l.endpoint)}</td>
+            <td>${l.version_sent ? 'v' + esc(l.version_sent) : '-'}</td>
+            <td style="color:var(--green);font-weight:600;">${esc(l.status_code)}</td>
+            <td class="ua-cell" title="${esc(l.user_agent)}">${esc(l.user_agent || '-')}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    document.getElementById('versionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ver = document.getElementById('versionInput').value.trim();
+      const res = await fetch('/api/v1/panel/version', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_version: ver })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('Version updated to v' + data.client_version);
+        loadOverview();
+      } else {
+        showToast(data.detail || 'Update failed', true);
+      }
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById('dllFile');
+      if (!fileInput.files.length) return;
+
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+
+      try {
+        const fd = new FormData();
+        fd.append('file', fileInput.files[0]);
+        fd.append('version', document.getElementById('dllVersion').value.trim());
+        fd.append('notes', document.getElementById('dllNotes').value.trim());
+
+        const res = await fetch('/api/v1/panel/dll/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+
+        showToast('Uploaded ' + data.file.filename);
+        fileInput.value = '';
+        document.getElementById('dllNotes').value = '';
+        loadOverview();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload & Generate Raw Link';
+      }
+    });
+
+    async function deleteFile(fileId) {
+      if (!confirm('Delete this uploaded DLL?')) return;
+      const res = await fetch('/api/v1/panel/dll/' + encodeURIComponent(fileId), { method: 'DELETE' });
+      if (res.ok) {
+        showToast('File deleted');
+        loadOverview();
+      } else {
+        showToast('Delete failed', true);
+      }
+    }
+
+    async function logout() {
+      await fetch('/api/v1/panel/logout', { method: 'POST' });
+      window.location.href = '/login';
+    }
+
+    loadOverview();
+  </script>
+</body>
+</html>
